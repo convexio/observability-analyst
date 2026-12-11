@@ -4,7 +4,7 @@ import type { WorkspaceState } from '../durable/documents';
 
 export const NEW_CHAT_TITLE = 'New chat';
 
-export const CHAT_EXPORT_KIND = 'g42-pi-app.chat';
+export const CHAT_EXPORT_KIND = 'convexio-analyst-app.chat';
 export const CHAT_EXPORT_SCHEMA_VERSION = 2;
 
 /** A chat as downloaded for inspection: its complete transcript and session filesystem. */

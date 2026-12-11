@@ -1,4 +1,4 @@
-module github.com/elohmeier/grafana-pi-app
+module github.com/convexio/observability-analyst
 
 go 1.26.5
 

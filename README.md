@@ -30,7 +30,7 @@ The assistant can present captured files with `evidence show PATH --view table|j
 
 ## Plugin variants
 
-The default plugin ID is `g42-pi-app`. This is the normal build and keeps Assistant in the app route at `/a/g42-pi-app/chat`.
+The default plugin ID is `convexio-analyst-app`. This is the normal build and keeps Assistant in the app route at `/a/convexio-analyst-app/chat`.
 
 Release builds also include an alternate plugin ID asset named `grafana-assistant-app-<version>.zip`. This variant is intended for self-managed Grafana instances whose admins want the extra Grafana extension sidebar behavior. The variant keeps the same Assistant implementation, but changes the plugin ID to `grafana-assistant-app` and adds the extension-sidebar declarations that Grafana requires for the global sidebar.
 
@@ -202,7 +202,7 @@ Build the sidebar-capable `grafana-assistant-app` frontend instead:
 npm run build:variant
 ```
 
-Use the variant build whenever `dist` is mounted into the port-3001 Grafana instance. A plain `npm run build` produces the default `g42-pi-app` manifest.
+Use the variant build whenever `dist` is mounted into the port-3001 Grafana instance. A plain `npm run build` produces the default `convexio-analyst-app` manifest.
 
 Build the backend after Go changes:
 

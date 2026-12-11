@@ -20,7 +20,7 @@ func init() {
 		if cfg.CustomVars == nil {
 			cfg.CustomVars = map[string]string{}
 		}
-		cfg.CustomVars["github.com/elohmeier/grafana-pi-app/pkg/plugin.pluginID"] = pluginID
+		cfg.CustomVars["github.com/convexio/observability-analyst/pkg/plugin.pluginID"] = pluginID
 
 		return cfg, nil
 	})

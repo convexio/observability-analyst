@@ -9,7 +9,7 @@ import (
 
 	"github.com/prometheus/client_golang/prometheus"
 
-	"github.com/elohmeier/grafana-pi-app/pkg/api"
+	"github.com/convexio/observability-analyst/pkg/api"
 )
 
 const (

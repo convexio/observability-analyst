@@ -426,20 +426,21 @@ describe('jsonnet command', () => {
       },
       async listLibraryFiles() {
         return {
-          packages: ['github.com/g42/pi-dashboard', 'github.com/jsonnet-libs/xtd'],
+          packages: ['github.com/convexio/pi-dashboard', 'github.com/jsonnet-libs/xtd'],
           files: [
-            { path: 'github.com/g42/pi-dashboard/README.md', size: 10 },
-            { path: 'github.com/g42/pi-dashboard/main.libsonnet', size: 40 },
+            { path: 'github.com/convexio/pi-dashboard/README.md', size: 10 },
+            { path: 'github.com/convexio/pi-dashboard/main.libsonnet', size: 40 },
             { path: 'github.com/jsonnet-libs/xtd/main.libsonnet', size: 3 },
           ],
         };
       },
       async loadLibraryPackage(pkg): Promise<Record<string, string>> {
         packageLoads.push(pkg);
-        return pkg === 'github.com/g42/pi-dashboard'
+        return pkg === 'github.com/convexio/pi-dashboard'
           ? {
-              'github.com/g42/pi-dashboard/README.md': '# Helpers\n',
-              'github.com/g42/pi-dashboard/main.libsonnet': '{\n  panel: {\n    timeseries(title):: {},\n  },\n}\n',
+              'github.com/convexio/pi-dashboard/README.md': '# Helpers\n',
+              'github.com/convexio/pi-dashboard/main.libsonnet':
+                '{\n  panel: {\n    timeseries(title):: {},\n  },\n}\n',
             }
           : { 'github.com/jsonnet-libs/xtd/main.libsonnet': '{}\n' };
       },
@@ -474,7 +475,7 @@ describe('jsonnet command', () => {
     await run(
       [
         'mkdir -p /workspace/app/lib /session/shared',
-        `echo "local l = import 'lib/panels.libsonnet'; local d = import \\"github.com/g42/pi-dashboard/main.libsonnet\\"; l" > /workspace/app/main.jsonnet`,
+        `echo "local l = import 'lib/panels.libsonnet'; local d = import \\"github.com/convexio/pi-dashboard/main.libsonnet\\"; l" > /workspace/app/main.jsonnet`,
         `echo "{ thresholds: importstr '../../thresholds.txt', shared: import '/session/shared/common.libsonnet', raw: importbin @'data''s.bin' }" > /workspace/app/lib/panels.libsonnet`,
         'echo 80 > /workspace/thresholds.txt',
         `echo "import '../../workspace/app/lib/panels.libsonnet'" > /session/shared/common.libsonnet`,
@@ -589,22 +590,22 @@ describe('jsonnet command', () => {
   it('mounts vendored libraries read-only at their import paths', async () => {
     const { run, packageLoads } = jsonnetSetup();
     const result = await run(
-      'find /lib/jsonnet -name "*.libsonnet" | sort && rg -n "timeseries" /lib/jsonnet/github.com/g42 && head -1 /lib/jsonnet/github.com/g42/pi-dashboard/README.md'
+      'find /lib/jsonnet -name "*.libsonnet" | sort && rg -n "timeseries" /lib/jsonnet/github.com/convexio && head -1 /lib/jsonnet/github.com/convexio/pi-dashboard/README.md'
     );
     expect(result.stderr).toBe('');
     expect(result.stdout).toBe(
       [
-        '/lib/jsonnet/github.com/g42/pi-dashboard/main.libsonnet',
+        '/lib/jsonnet/github.com/convexio/pi-dashboard/main.libsonnet',
         '/lib/jsonnet/github.com/jsonnet-libs/xtd/main.libsonnet',
-        '/lib/jsonnet/github.com/g42/pi-dashboard/main.libsonnet:3:    timeseries(title):: {},',
+        '/lib/jsonnet/github.com/convexio/pi-dashboard/main.libsonnet:3:    timeseries(title):: {},',
         '# Helpers',
         '',
       ].join('\n')
     );
     expect(packageLoads).not.toContain('github.com/jsonnet-libs/xtd');
-    expect((await run('ls /lib && ls /lib/jsonnet/github.com')).stdout).toBe('jsonnet\ng42\njsonnet-libs\n');
+    expect((await run('ls /lib && ls /lib/jsonnet/github.com')).stdout).toBe('jsonnet\nconvexio\njsonnet-libs\n');
 
-    const write = await run('echo x > /lib/jsonnet/github.com/g42/pi-dashboard/main.libsonnet');
+    const write = await run('echo x > /lib/jsonnet/github.com/convexio/pi-dashboard/main.libsonnet');
     expect(write.exitCode).not.toBe(0);
     expect(write.stderr).toMatch(/read-only/);
   });

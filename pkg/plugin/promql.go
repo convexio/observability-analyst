@@ -8,7 +8,7 @@ import (
 
 	"github.com/prometheus/prometheus/promql/parser"
 
-	"github.com/elohmeier/grafana-pi-app/pkg/api"
+	"github.com/convexio/observability-analyst/pkg/api"
 )
 
 // Request limits protect the backend; the frontend batches larger checks.

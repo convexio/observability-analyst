@@ -2,14 +2,15 @@
   "$schema": "https://raw.githubusercontent.com/grafana/grafana/main/docs/sources/developers/plugins/plugin.schema.json",
   "type": "app",
   "name": "Assistant",
-  "id": "g42-pi-app",
+  "id": "convexio-analyst-app",
   "backend": true,
-  "executable": "gpx_g42_pi_app",
+  "executable": "gpx_convexio_analyst_app",
   "info": {
     "keywords": ["app", "llm", "observability", "prometheus", "dashboards"],
     "description": "Grafana-native observability analyst for querying metrics, validating PromQL, and creating dashboards.",
     "author": {
-      "name": "Enno Richter"
+      "name": "Convexio GmbH",
+      "url": "https://convexio.de"
     },
     "logos": {
       "small": "img/logo.svg",
@@ -53,7 +54,7 @@
       "role": {
         "name": "Access",
         "description": "Use the Assistant app.",
-        "permissions": [{ "action": "g42-pi-app.app:access" }]
+        "permissions": [{ "action": "convexio-analyst-app.app:access" }]
       },
       "grants": ["Admin"]
     }

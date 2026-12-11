@@ -50,7 +50,7 @@ The directory is read for every chat, so changes apply to the next chat without 
 
 ## Configuration
 
-Set the directory in the plugin's section of `grafana.ini` (with the plugin ID of your build, `g42-pi-app` or `grafana-assistant-app`):
+Set the directory in the plugin's section of `grafana.ini` (with the plugin ID of your build, `convexio-analyst-app` or `grafana-assistant-app`):
 
 ```ini
 [plugin.grafana-assistant-app]

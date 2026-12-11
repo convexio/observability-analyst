@@ -7,7 +7,7 @@ import path from 'node:path';
 import process from 'node:process';
 
 const repoRoot = process.cwd();
-const basePluginId = 'g42-pi-app';
+const basePluginId = 'convexio-analyst-app';
 const officialAssistantPluginId = 'grafana-assistant-app';
 const variantPluginId = process.env.PLUGIN_VARIANT_ID ?? officialAssistantPluginId;
 const sidebarExtensionPoint = 'grafana/extension-sidebar/v0-alpha';

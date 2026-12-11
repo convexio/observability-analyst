@@ -15,7 +15,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/elohmeier/grafana-pi-app/pkg/chatlog"
+	"github.com/convexio/observability-analyst/pkg/chatlog"
 
 	"github.com/go-jose/go-jose/v4"
 	"github.com/go-jose/go-jose/v4/jwt"
@@ -86,7 +86,7 @@ func TestSessionIdentityScope(t *testing.T) {
 	}
 	for _, other := range []backend.PluginContext{
 		{OrgID: 2, PluginID: "grafana-assistant-app", User: &backend.User{}},
-		{OrgID: 1, PluginID: "g42-pi-app", User: &backend.User{}},
+		{OrgID: 1, PluginID: "convexio-analyst-app", User: &backend.User{}},
 	} {
 		otherCtx := backend.WithPluginContext(ctx, other)
 		r = r.WithContext(otherCtx)

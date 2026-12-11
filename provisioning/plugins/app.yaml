@@ -3,7 +3,7 @@ apiVersion: 1
 apps:
   - type: '$__env{PI_PLUGIN_ID}'
     org_id: 1
-    org_name: 'elohmeier'
+    org_name: 'convexio'
     disabled: false
     jsonData:
       openAIBaseUrl: $__env{PI_OPENAI_BASE_URL}

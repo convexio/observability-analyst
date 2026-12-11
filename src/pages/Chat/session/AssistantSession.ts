@@ -407,7 +407,7 @@ export class AssistantSession {
     const conversation = await this.open();
     await this.loadHistory(conversation);
     return {
-      kind: 'g42-pi-app.chat',
+      kind: 'convexio-analyst-app.chat',
       schemaVersion: 2,
       exportedAt,
       pluginId,

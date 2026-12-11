@@ -4,7 +4,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/elohmeier/grafana-pi-app/pkg/api"
+	"github.com/convexio/observability-analyst/pkg/api"
 )
 
 func TestParsePromQLQueries(t *testing.T) {

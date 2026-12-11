@@ -23,7 +23,7 @@ const DASHBOARD_RESOURCE_UID = /^[A-Za-z0-9_-]{1,40}$/;
 
 /**
  * Jsonnet over workspace files with the plugin's vendored libraries
- * (github.com/grafana/grafonnet, github.com/g42/pi-dashboard, jsonnet-libs).
+ * (github.com/grafana/grafonnet, github.com/convexio/pi-dashboard, jsonnet-libs).
  * Authoring uses the generic read/write/edit tools; this command only
  * evaluates, repairs, and browses libraries.
  */

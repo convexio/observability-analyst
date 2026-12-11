@@ -8,13 +8,13 @@ import (
 	"sort"
 	"strings"
 
-	"github.com/elohmeier/grafana-pi-app/pkg/api"
+	"github.com/convexio/observability-analyst/pkg/api"
 )
 
 // Vendored library packages exposed to the assistant. The session filesystem
 // mounts them read-only at /lib/jsonnet/<package>/..., mirroring import paths.
 var jsonnetLibPackages = []string{
-	"github.com/g42/pi-dashboard",
+	"github.com/convexio/pi-dashboard",
 	"github.com/grafana/grafonnet",
 	"github.com/jsonnet-libs/docsonnet",
 	"github.com/jsonnet-libs/xtd",

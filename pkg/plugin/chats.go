@@ -19,8 +19,8 @@ import (
 	"github.com/grafana/grafana-plugin-sdk-go/backend"
 	"github.com/grafana/grafana-plugin-sdk-go/config"
 
-	"github.com/elohmeier/grafana-pi-app/pkg/api"
-	"github.com/elohmeier/grafana-pi-app/pkg/chatlog"
+	"github.com/convexio/observability-analyst/pkg/api"
+	"github.com/convexio/observability-analyst/pkg/chatlog"
 )
 
 const (

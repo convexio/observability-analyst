@@ -1,5 +1,5 @@
 {
-  "name": "g42-pi-app",
+  "name": "convexio-analyst-app",
   "version": "7.1.0",
   "scripts": {
     "generate:skills": "node scripts/generate-bundled-skills.mjs",
@@ -49,7 +49,11 @@
     "sign": "npx --yes @grafana/sign-plugin@latest",
     "validate": "ID=$(jq -r .id dist/plugin.json) && VER=$(jq -r .info.version dist/plugin.json) && EXE=$(jq -r .executable dist/plugin.json) && find dist -maxdepth 1 -type f -name 'gpx_*' ! -name \"$EXE*\" -delete && ln -sfn dist $ID && zip -r $ID-$VER.zip $ID/ && rm $ID && npx --yes @grafana/plugin-validator@latest -sourceCodeUri file://./ $ID-$VER.zip; rm -f $ID-$VER.zip"
   },
-  "author": "Elohmeier",
+  "author": "Convexio GmbH",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/convexio/observability-analyst.git"
+  },
   "license": "Apache-2.0",
   "devDependencies": {
     "@grafana/eslint-config": "^9.0.0",

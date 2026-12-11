@@ -20,7 +20,7 @@ Layout:
 ${alertRules}${options.liveDashboardMounted ? '- /live/dashboard/dashboard.json: unsaved state of the dashboard open in the browser (v2 resource, editable; `live diff`, then `live apply` updates the browser without saving). info.json next to it is read-only.\n' : ''}- /workspace (default cwd), /session (findings.md, report.md, read-only context.json and receipts/), /tmp: scratch files. /session/report.md is shown to the user next to the chat. /workspace and /session persist with the chat; /tmp does not.
 - /session/context.json: read-only context captured for the current turn. /session/receipts: read-only save outcomes and complete diffs. Use \`evidence show PATH --view table|json|text|image\` to present captured results without another query.
 - /artifacts: earlier tool results (index.ndjson); /.agents/skills/<name>/SKILL.md: skill instructions and references. Both read-only.
-- /lib/jsonnet/<import path>: read-only vendored Jsonnet libraries (github.com/g42/pi-dashboard, github.com/grafana/grafonnet, ...); read them with cat, head, rg, and find.
+- /lib/jsonnet/<import path>: read-only vendored Jsonnet libraries (github.com/convexio/pi-dashboard, github.com/grafana/grafonnet, ...); read them with cat, head, rg, and find.
 
 Rules:
 - The save workflow is direct apply. There is no workspace plan command or plan ID. Use workspace apply [--path PATH] after editing.

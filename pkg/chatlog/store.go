@@ -24,7 +24,7 @@ import (
 	"time"
 	"unicode/utf8"
 
-	"github.com/elohmeier/grafana-pi-app/pkg/api"
+	"github.com/convexio/observability-analyst/pkg/api"
 )
 
 var (

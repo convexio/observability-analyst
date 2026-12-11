@@ -3,8 +3,8 @@ package plugin
 import (
 	"net/http"
 
-	"github.com/elohmeier/grafana-pi-app/pkg/api"
-	"github.com/elohmeier/grafana-pi-app/pkg/chatlog"
+	"github.com/convexio/observability-analyst/pkg/api"
+	"github.com/convexio/observability-analyst/pkg/chatlog"
 )
 
 // The assistant host keeps its state (threads, alert episodes) here when it

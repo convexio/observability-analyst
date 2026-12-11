@@ -13,7 +13,7 @@ Use this sequence for Jsonnet dashboards:
 For new dashboards, prefer the bundled helper library:
 
 ```jsonnet
-local d = import 'github.com/g42/pi-dashboard/main.libsonnet';
+local d = import 'github.com/convexio/pi-dashboard/main.libsonnet';
 ```
 
 Use `d.dashboard.new(title=..., uid=..., time={ from: 'now-6h', to: 'now' }, rows=[...])`, `d.row`, `d.layout.full`, `d.layout.twoUp`, `d.layout.threeUp`, `d.layout.fourUp`, `d.layout.statStrip`, `d.panel.timeseries`, `d.panel.stat`, `d.panel.bargauge`, `d.panel.piechart`, `d.panel.table`, `d.panel.text`, and `d.prom.query`.

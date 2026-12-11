@@ -23,7 +23,7 @@
       "substitutePath": [
         {
           "from": "${workspaceFolder}",
-          "to": "/root/elohmeier-grafanapiapp-app"
+          "to": "/root/convexio-analyst-app"
         }
       ]
     }

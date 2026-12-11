@@ -41,7 +41,7 @@ func repairJsonnetDashboardSource(source string) (string, []string, error) {
 	dashboardExpression := repair.findDashboardExpression(root)
 	if dashboardExpression == nil || dashboardExpression.dashboardCall == nil {
 		if findJsonnetApplyAnywhere(root, "d.dashboard.new") {
-			return "", nil, errors.New("jsonnet fix only rewrites Grafonnet g.dashboard.new(...) chains; this source uses the pi-dashboard helpers (d.dashboard.new), which need no repair. Fix the line the evaluation error names with edit, checking the helper signatures in /lib/jsonnet/github.com/g42/pi-dashboard/main.libsonnet")
+			return "", nil, errors.New("jsonnet fix only rewrites Grafonnet g.dashboard.new(...) chains; this source uses the pi-dashboard helpers (d.dashboard.new), which need no repair. Fix the line the evaluation error names with edit, checking the helper signatures in /lib/jsonnet/github.com/convexio/pi-dashboard/main.libsonnet")
 		}
 		return "", nil, errors.New("supported repair requires a g.dashboard.new(...) call")
 	}

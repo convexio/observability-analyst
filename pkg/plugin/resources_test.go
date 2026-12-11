@@ -13,7 +13,7 @@ import (
 	"github.com/grafana/grafana-plugin-sdk-go/backend"
 	"github.com/grafana/grafana-plugin-sdk-go/config"
 
-	"github.com/elohmeier/grafana-pi-app/pkg/api"
+	"github.com/convexio/observability-analyst/pkg/api"
 )
 
 type mockCallResourceResponseSender struct {
@@ -117,23 +117,23 @@ func TestJsonnetLibFilesEndpointListsAndLoadsPackages(t *testing.T) {
 		if file.Content != nil {
 			t.Fatalf("listing must not include contents: %s", file.Path)
 		}
-		found = found || (file.Path == "github.com/g42/pi-dashboard/main.libsonnet" && file.Size > 0)
+		found = found || (file.Path == "github.com/convexio/pi-dashboard/main.libsonnet" && file.Size > 0)
 	}
 	if !found || len(listing.Files) < 100 {
 		t.Fatalf("helper library not listed (%d files)", len(listing.Files))
 	}
 
-	status, body = call(`{"package":"github.com/g42/pi-dashboard"}`)
+	status, body = call(`{"package":"github.com/convexio/pi-dashboard"}`)
 	var pkg response
 	if status != http.StatusOK || json.Unmarshal(body, &pkg) != nil {
 		t.Fatalf("package load failed: %d", status)
 	}
 	var helper *api.JsonnetLibFile
 	for index := range pkg.Files {
-		if !strings.HasPrefix(pkg.Files[index].Path, "github.com/g42/pi-dashboard/") {
+		if !strings.HasPrefix(pkg.Files[index].Path, "github.com/convexio/pi-dashboard/") {
 			t.Fatalf("file outside the requested package: %s", pkg.Files[index].Path)
 		}
-		if pkg.Files[index].Path == "github.com/g42/pi-dashboard/main.libsonnet" {
+		if pkg.Files[index].Path == "github.com/convexio/pi-dashboard/main.libsonnet" {
 			helper = &pkg.Files[index]
 		}
 	}

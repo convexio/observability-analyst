@@ -12,7 +12,7 @@ import (
 	"sync"
 	"time"
 
-	"github.com/elohmeier/grafana-pi-app/pkg/chatlog"
+	"github.com/convexio/observability-analyst/pkg/chatlog"
 	"github.com/grafana/authlib/authn"
 	"github.com/grafana/authlib/authz"
 	"github.com/grafana/grafana-plugin-sdk-go/backend"

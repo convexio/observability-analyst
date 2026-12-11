@@ -59,7 +59,7 @@ There is one agent per chat. There are no specialist subagents.
 The main implementation areas are:
 
 - `src/plugin.json`: Grafana plugin manifest. It declares an app plugin with a
-  Go backend, one navigable page at `/a/g42-pi-app/chat`, and dashboard panel
+  Go backend, one navigable page at `/a/convexio-analyst-app/chat`, and dashboard panel
   menu extension links.
 - `src/module.tsx`: Grafana frontend entry point. It registers the app root
   page, the plugin configuration page, panel menu extension links, and — in the
@@ -116,10 +116,10 @@ Grafana discovers the plugin through `src/plugin.json`.
 Key manifest choices:
 
 - `"type": "app"` makes this a Grafana app plugin, not a panel or datasource.
-- `"backend": true` and `"executable": "gpx_g42_pi_app"` tell Grafana to start
+- `"backend": true` and `"executable": "gpx_convexio_analyst_app"` tell Grafana to start
   the Go backend binary.
 - `includes` adds the app page to Grafana navigation.
-- `roles` defines the `g42-pi-app.app:access` action.
+- `roles` defines the `convexio-analyst-app.app:access` action.
 - `iam.permissions` grants the plugin service account only
   `users.permissions:read`, which the backend's authz client needs to check
   app access. Dashboard reads and writes run in the browser as the current
@@ -143,7 +143,7 @@ Frontend registration happens in `src/module.tsx`:
 
 ## Plugin Variants And Sidebar Integration
 
-The default plugin ID is `g42-pi-app`. Release builds also produce a
+The default plugin ID is `convexio-analyst-app`. Release builds also produce a
 `grafana-assistant-app` variant through `scripts/package-plugin-variant.mjs`,
 which:
 
@@ -242,7 +242,7 @@ The browser does not call the LLM provider directly.
 `ChatSceneObject.tsx` defines:
 
 ```text
-streamProxy(..., proxyUrl: /api/plugins/g42-pi-app/resources/llm)
+streamProxy(..., proxyUrl: /api/plugins/convexio-analyst-app/resources/llm)
 ```
 
 Pi's `streamProxy` appends `/api/stream`, so the backend keeps an alias route:
@@ -843,7 +843,7 @@ Modes:
 - `all`: no extra app-level restriction.
 - `admins`: org admins only.
 - `users`: org admins plus configured logins/emails.
-- `rbac`: org admins or users with `g42-pi-app.app:access` (checked through a
+- `rbac`: org admins or users with `convexio-analyst-app.app:access` (checked through a
   cached authlib enforcement client).
 
 All backend resource routes are wrapped with `withAppAccess`.
@@ -963,7 +963,7 @@ Entry point:
 pkg/main.go -> app.Manage(plugin.ID(), plugin.NewApp, ...)
 ```
 
-The plugin ID defaults to `g42-pi-app` and can be overridden with the
+The plugin ID defaults to `convexio-analyst-app` and can be overridden with the
 `PI_PLUGIN_ID` environment variable (used by the variant build and Compose
 services).
 

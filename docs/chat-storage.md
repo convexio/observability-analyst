@@ -113,7 +113,7 @@ apps:
 Supply `PI_SESSION_POSTGRES_DSN` to Grafana with a Kubernetes Secret or
 equivalent, for example
 `postgres://pi_sessions:URL_ENCODED_PASSWORD@postgres:5432/grafana?sslmode=verify-full`.
-The DSN belongs in `secureJsonData`, never in `jsonData`. Use `g42-pi-app`
+The DSN belongs in `secureJsonData`, never in `jsonData`. Use `convexio-analyst-app`
 instead of `grafana-assistant-app` for the default plugin ID; the two variants
 keep separate chats even when they share a schema.
 

@@ -226,7 +226,8 @@ function findLocalApp(provisioning, sourceLabel) {
   }
 
   const app = provisioning.apps.find(
-    (candidate) => isRecord(candidate) && (candidate.type === '$__env{PI_PLUGIN_ID}' || candidate.type === 'g42-pi-app')
+    (candidate) =>
+      isRecord(candidate) && (candidate.type === '$__env{PI_PLUGIN_ID}' || candidate.type === 'convexio-analyst-app')
   );
 
   if (!app) {

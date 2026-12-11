@@ -175,7 +175,7 @@ function detectPageType(pathname: string): AssistantSidebarPageType {
   if (pathname === '/explore' || pathname.startsWith('/explore/')) {
     return 'explore';
   }
-  if (pathname.startsWith('/a/grafana-assistant-app') || pathname.startsWith('/a/g42-pi-app')) {
+  if (pathname.startsWith('/a/grafana-assistant-app') || pathname.startsWith('/a/convexio-analyst-app')) {
     return 'assistant';
   }
   return 'other';

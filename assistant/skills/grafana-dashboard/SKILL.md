@@ -49,7 +49,7 @@ Use this skill when the user asks for a dashboard, panel, row, variable, live da
 
 ## Jsonnet Rules
 
-- For new dashboards, prefer `local d = import 'github.com/g42/pi-dashboard/main.libsonnet';` and use `d.dashboard.new`, `d.row`, `d.layout.*`, `d.panel.*`, and `d.prom.query`.
+- For new dashboards, prefer `local d = import 'github.com/convexio/pi-dashboard/main.libsonnet';` and use `d.dashboard.new`, `d.row`, `d.layout.*`, `d.panel.*`, and `d.prom.query`.
 - Read `/.agents/skills/grafana-dashboard/references/example.md` or `/.agents/skills/grafana-dashboard/templates/prometheus.md` when you need a concrete helper example before writing Jsonnet.
 - Do not import Grafonnet for new dashboards.
 - Do not invent or use Grafonnet constructors such as `g.dashboard.new`, `grafana.dashboard.new`, `g.panel.new`, `grafana.panel.new`, `row.new`, or chained `.with_*` methods.
@@ -63,7 +63,7 @@ Use this skill when the user asks for a dashboard, panel, row, variable, live da
 - Use the selected Prometheus datasource UID directly in panel targets. Do not use datasource variables or unlisted datasource UIDs.
 - For tables, use `d.panel.table(..., columns=[...], rename={...})` so the rendered table includes explicit `labelsToFields`, `filterFieldsByName`, and `organize` transformations.
 - After writing a Jsonnet file once, use `edit` with exact `oldText` for follow-up changes instead of rewriting the whole file.
-- The helper source is `/lib/jsonnet/github.com/g42/pi-dashboard/main.libsonnet`; read it with `cat` or find helpers with `rg -n NAME /lib/jsonnet/github.com/g42`.
+- The helper source is `/lib/jsonnet/github.com/convexio/pi-dashboard/main.libsonnet`; read it with `cat` or find helpers with `rg -n NAME /lib/jsonnet/github.com/convexio`.
 
 ## Panel Guidance
 

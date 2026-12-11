@@ -224,8 +224,8 @@ export const JSONNET_LIB_ROOT = '/lib/jsonnet';
 
 /**
  * Read-only view of the vendored Jsonnet libraries at their import paths:
- * `import 'github.com/g42/pi-dashboard/main.libsonnet'` is
- * /lib/jsonnet/github.com/g42/pi-dashboard/main.libsonnet. The listing loads
+ * `import 'github.com/convexio/pi-dashboard/main.libsonnet'` is
+ * /lib/jsonnet/github.com/convexio/pi-dashboard/main.libsonnet. The listing loads
  * before the first filesystem access; file contents load per package on first read.
  */
 export function createJsonnetLibraryMount(jsonnet: JsonnetBroker): GeneratedMount {

@@ -6,14 +6,14 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/elohmeier/grafana-pi-app/pkg/api"
+	"github.com/convexio/observability-analyst/pkg/api"
 )
 
 func TestEvaluateWorkspaceJsonnetResolvesWorkspaceAndVendorImports(t *testing.T) {
 	output, err := evaluateWorkspaceJsonnet(context.Background(), api.JsonnetEvalRequest{
 		Entrypoint: "/workspace/main.jsonnet",
 		Files: map[string]string{
-			"/workspace/main.jsonnet":         `local lib = import 'lib/panels.libsonnet'; local d = import 'github.com/g42/pi-dashboard/main.libsonnet'; { title: std.extVar('title'), n: lib.n, hasHelper: std.objectHas(d, 'dashboard') }`,
+			"/workspace/main.jsonnet":         `local lib = import 'lib/panels.libsonnet'; local d = import 'github.com/convexio/pi-dashboard/main.libsonnet'; { title: std.extVar('title'), n: lib.n, hasHelper: std.objectHas(d, 'dashboard') }`,
 			"/workspace/lib/panels.libsonnet": `{ n: 3 }`,
 		},
 		ExtStr: map[string]string{"title": "Checkout"},
@@ -61,7 +61,7 @@ func TestPiDashboardHelperVariables(t *testing.T) {
 	output, err := evaluateWorkspaceJsonnet(context.Background(), api.JsonnetEvalRequest{
 		Entrypoint: "/workspace/dash.jsonnet",
 		Files: map[string]string{"/workspace/dash.jsonnet": `
-local d = import 'github.com/g42/pi-dashboard/main.libsonnet';
+local d = import 'github.com/convexio/pi-dashboard/main.libsonnet';
 {
   withVariables: d.dashboard.new(
     title='Routes',
@@ -139,7 +139,7 @@ func TestPiDashboardHelperPanelKinds(t *testing.T) {
 	output, err := evaluateWorkspaceJsonnet(context.Background(), api.JsonnetEvalRequest{
 		Entrypoint: "/workspace/dash.jsonnet",
 		Files: map[string]string{"/workspace/dash.jsonnet": `
-local d = import 'github.com/g42/pi-dashboard/main.libsonnet';
+local d = import 'github.com/convexio/pi-dashboard/main.libsonnet';
 local q = d.prom.query('sum by (namespace) (rate(http_requests_total[$__rate_interval]))', 'prom-main', instant=true);
 d.dashboard.new(
   title='Kinds',
@@ -200,7 +200,7 @@ func TestPiDashboardHelperForgivesCommonMistakes(t *testing.T) {
 	output, err := evaluateWorkspaceJsonnet(context.Background(), api.JsonnetEvalRequest{
 		Entrypoint: "/workspace/dash.jsonnet",
 		Files: map[string]string{"/workspace/dash.jsonnet": `
-local d = import 'github.com/g42/pi-dashboard/main.libsonnet';
+local d = import 'github.com/convexio/pi-dashboard/main.libsonnet';
 local ts(title) = d.panel.timeseries(title, 'prometheus', [d.prom.query('up', 'prometheus', legendFormat='{{job}}')]);
 d.dashboard.new(
   title='Mistakes',

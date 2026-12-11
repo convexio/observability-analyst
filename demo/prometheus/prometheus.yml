@@ -8,7 +8,7 @@ scrape_configs:
     static_configs:
       - targets: ['grafana:3000']
 
-  - job_name: grafana_plugin_g42_pi_app
-    metrics_path: /metrics/plugins/g42-pi-app
+  - job_name: grafana_plugin_convexio_analyst_app
+    metrics_path: /metrics/plugins/convexio-analyst-app
     static_configs:
       - targets: ['grafana:3000']

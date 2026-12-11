@@ -134,7 +134,7 @@ stored), and the answer replaces the placeholder.
 | ---------------------------- | ---------------------------------------------------------------------------------------------- |
 | `GRAFANA_URL`                | Grafana base URL reachable from the host.                                                      |
 | `GRAFANA_TOKEN`              | Service account token.                                                                         |
-| `GRAFANA_PLUGIN_ID`          | `grafana-assistant-app` (default) or `g42-pi-app`.                                             |
+| `GRAFANA_PLUGIN_ID`          | `grafana-assistant-app` (default) or `convexio-analyst-app`.                                   |
 | `MATTERMOST_URL`             | Mattermost base URL.                                                                           |
 | `MATTERMOST_TOKEN`           | Bot account access token.                                                                      |
 | `MATTERMOST_CHANNELS`        | Comma-separated `team/channel` list where mentions are answered (plus the alert channel).      |

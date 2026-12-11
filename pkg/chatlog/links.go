@@ -9,7 +9,7 @@ import (
 	"errors"
 	"time"
 
-	"github.com/elohmeier/grafana-pi-app/pkg/api"
+	"github.com/convexio/observability-analyst/pkg/api"
 )
 
 // IdentityLink connects a chat platform account to a Grafana user.

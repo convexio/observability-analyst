@@ -3,7 +3,7 @@ package main
 import (
 	"os"
 
-	"github.com/elohmeier/grafana-pi-app/pkg/plugin"
+	"github.com/convexio/observability-analyst/pkg/plugin"
 	"github.com/grafana/grafana-plugin-sdk-go/backend/app"
 	"github.com/grafana/grafana-plugin-sdk-go/backend/log"
 )

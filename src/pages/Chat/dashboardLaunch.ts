@@ -82,7 +82,7 @@ export const DASHBOARD_ASSISTANT_CONTEXT_PARAM = 'ctx';
 export const DASHBOARD_ASSISTANT_ACTION_PARAM = 'action';
 
 const DASHBOARD_ASSISTANT_LAUNCH_SCHEMA_VERSION = 1;
-const DASHBOARD_ASSISTANT_CONTEXT_STORAGE_PREFIX = 'g42-pi-app.dashboard-assistant-context';
+const DASHBOARD_ASSISTANT_CONTEXT_STORAGE_PREFIX = 'convexio-analyst-app.dashboard-assistant-context';
 const DASHBOARD_ASSISTANT_CONTEXT_MAX_AGE_MS = 60 * 60 * 1000;
 
 const MAX_TARGETS = 12;

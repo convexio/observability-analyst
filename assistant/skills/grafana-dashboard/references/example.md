@@ -3,7 +3,7 @@
 Use this as the default shape for new durable dashboards:
 
 ```jsonnet
-local d = import 'github.com/g42/pi-dashboard/main.libsonnet';
+local d = import 'github.com/convexio/pi-dashboard/main.libsonnet';
 
 d.dashboard.new(
   title='HTTP Request Rate & Errors',

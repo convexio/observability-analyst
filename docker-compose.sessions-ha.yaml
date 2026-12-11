@@ -1,6 +1,6 @@
 # Isolated integration fixture; no production or normal development volumes.
 x-grafana: &grafana
-  image: grafana-pi-app-grafana-assistant-variant:latest
+  image: observability-analyst-grafana-assistant-variant:latest
   user: root
   restart: on-failure
   healthcheck:

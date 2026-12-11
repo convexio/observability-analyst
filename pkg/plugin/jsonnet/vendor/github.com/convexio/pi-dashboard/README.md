@@ -1,9 +1,9 @@
-# G42 Dashboard Jsonnet Helpers
+# Convexio Dashboard Jsonnet Helpers
 
 Import this library for dashboard Jsonnet that should render to classic Grafana dashboard JSON:
 
 ```jsonnet
-local d = import 'github.com/g42/pi-dashboard/main.libsonnet';
+local d = import 'github.com/convexio/pi-dashboard/main.libsonnet';
 ```
 
 The helpers keep panel objects close to Grafana JSON while calculating row and grid positions for common 24-column layouts.

@@ -40,7 +40,7 @@ const ASSISTANT_PLUGIN_ID = 'grafana-assistant-app';
 // third-party `OpenAssistantButton`/`useAssistant()` consumers silently see
 // `isAvailable: false` and the button never renders, even though the
 // plugin id itself is correct. Keep the shorter "Assistant" label for the
-// default g42-pi-app build, which doesn't need to satisfy that contract.
+// default convexio-analyst-app build, which doesn't need to satisfy that contract.
 const ASSISTANT_SIDEBAR_TITLE = pluginJson.id === ASSISTANT_PLUGIN_ID ? 'Grafana Assistant' : 'Assistant';
 const ASSISTANT_SIDEBAR_OPEN_RETRY_DELAYS_MS = [0, 100, 300];
 
@@ -56,7 +56,7 @@ class OpenExtensionSidebarEvent extends BusEventWithPayload<OpenExtensionSidebar
 
 declare global {
   interface Window {
-    __G42_PI_APP_ASSISTANT_SIDEBAR_DOCKING__?: boolean;
+    __CONVEXIO_ANALYST_APP_ASSISTANT_SIDEBAR_DOCKING__?: boolean;
   }
 }
 
@@ -183,11 +183,11 @@ function isAssistantAppPath(path: string) {
 }
 
 function setupAssistantSidebarDocking() {
-  if (typeof window === 'undefined' || window.__G42_PI_APP_ASSISTANT_SIDEBAR_DOCKING__) {
+  if (typeof window === 'undefined' || window.__CONVEXIO_ANALYST_APP_ASSISTANT_SIDEBAR_DOCKING__) {
     return;
   }
 
-  window.__G42_PI_APP_ASSISTANT_SIDEBAR_DOCKING__ = true;
+  window.__CONVEXIO_ANALYST_APP_ASSISTANT_SIDEBAR_DOCKING__ = true;
   const handleLocation = (location: ReturnType<typeof locationService.getLocation>) => {
     const route = routeFromLocation(location);
     if (!route || isAssistantAppPath(location.pathname)) {

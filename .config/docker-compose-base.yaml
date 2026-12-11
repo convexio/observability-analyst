@@ -1,7 +1,7 @@
 services:
   grafana:
     user: root
-    container_name: 'elohmeier-grafanapiapp-app'
+    container_name: 'convexio-analyst-app'
 
     build:
       context: .
@@ -19,13 +19,13 @@ services:
     cap_add:
       - SYS_PTRACE
     volumes:
-      - ../dist:/var/lib/grafana/plugins/elohmeier-grafanapiapp-app
+      - ../dist:/var/lib/grafana/plugins/convexio-analyst-app
       - ../provisioning:/etc/grafana/provisioning
-      - ..:/root/elohmeier-grafanapiapp-app
+      - ..:/root/convexio-analyst-app
 
     environment:
       NODE_ENV: development
-      GF_LOG_FILTERS: plugin.elohmeier-grafanapiapp-app:debug
+      GF_LOG_FILTERS: plugin.convexio-analyst-app:debug
       GF_LOG_LEVEL: debug
       GF_DATAPROXY_LOGGING: 1
-      GF_PLUGINS_ALLOW_LOADING_UNSIGNED_PLUGINS: elohmeier-grafanapiapp-app
+      GF_PLUGINS_ALLOW_LOADING_UNSIGNED_PLUGINS: convexio-analyst-app

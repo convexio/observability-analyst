@@ -13,7 +13,7 @@ import (
 
 	jsonnet "github.com/google/go-jsonnet"
 
-	"github.com/elohmeier/grafana-pi-app/pkg/api"
+	"github.com/convexio/observability-analyst/pkg/api"
 )
 
 // Stateless Jsonnet evaluation for the session workspace `jsonnet` shell

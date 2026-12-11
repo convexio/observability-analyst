@@ -6,7 +6,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/elohmeier/grafana-pi-app/pkg/api"
+	"github.com/convexio/observability-analyst/pkg/api"
 )
 
 func repairAndEvaluateDashboard(t *testing.T, source string) (string, []string, map[string]any) {
@@ -154,7 +154,7 @@ func TestRepairJsonnetDashboardSourceRejectsUnsupportedSource(t *testing.T) {
 }
 
 func TestRepairJsonnetDashboardSourceExplainsHelperSources(t *testing.T) {
-	source := `local d = import 'github.com/g42/pi-dashboard/main.libsonnet';
+	source := `local d = import 'github.com/convexio/pi-dashboard/main.libsonnet';
 d.dashboard.new(title='Helper', panels=[d.layout.full(d.panel.timeseries('Rate', 'prom-main', []))])`
 	_, _, err := repairJsonnetDashboardSource(source)
 	if err == nil {
