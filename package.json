@@ -1,6 +1,6 @@
 {
   "name": "convexio-analyst-app",
-  "version": "7.1.0",
+  "version": "8.0.0",
   "scripts": {
     "generate:skills": "node scripts/generate-bundled-skills.mjs",
     "frontend:build": "npm run generate:skills && webpack -c ./webpack.config.ts --env production",

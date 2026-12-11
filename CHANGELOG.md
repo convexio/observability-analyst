@@ -1,3 +1,13 @@
+## [8.0.0](https://github.com/convexio/observability-analyst/compare/v7.1.0...v8.0.0) (2026-12-11)
+
+### ⚠ BREAKING CHANGES
+
+* move repository to convexio/observability-analyst and rename plugin ID to convexio-analyst-app
+
+### Features
+
+* move repository to convexio/observability-analyst and rename plugin ID to convexio-analyst-app ([4bd149a](https://github.com/convexio/observability-analyst/commit/4bd149a149a367ec0792ae21ffca83891a29fb53))
+
 ## [7.1.0](https://github.com/elohmeier/grafana-pi-app/compare/v7.0.1...v7.1.0) (2026-11-18)
 
 ### Features
