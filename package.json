@@ -129,7 +129,7 @@
     "react-dom": "^19.3.0",
     "react-router-dom": "^6.30.6",
     "rxjs": "7.8.2",
-    "typebox": "1.3.27"
+    "typebox": "1.4.8"
   },
   "overrides": {
     "@opentelemetry/core": "2.8.0",
