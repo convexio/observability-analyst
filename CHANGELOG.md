@@ -1,3 +1,9 @@
+## [8.0.1](https://github.com/convexio/observability-analyst/compare/v8.0.0...v8.0.1) (2026-12-22)
+
+### Bug Fixes
+
+* **deps:** update vulnerable npm dependencies ([ba83b43](https://github.com/convexio/observability-analyst/commit/ba83b43b71fb32920732305c5b03ef1918e3c933))
+
 ## [8.0.0](https://github.com/convexio/observability-analyst/compare/v7.1.0...v8.0.0) (2026-12-11)
 
 ### ⚠ BREAKING CHANGES
