@@ -6,7 +6,6 @@ import (
 	"errors"
 	"fmt"
 	"net/http"
-	"os"
 	"strconv"
 	"strings"
 	"sync"
@@ -61,8 +60,10 @@ type appSettings struct {
 	SessionPostgresDSN              string `json:"-"`
 	SessionGrafanaURL               string `json:"sessionGrafanaUrl"`
 	// AssistantHostURL is the assistant host as Grafana and the plugin reach it, for alert channels.
-	AssistantHostURL   string `json:"assistantHostUrl"`
-	AssistantHostToken string `json:"-"`
+	AssistantHostURL       string `json:"assistantHostUrl"`
+	AssistantHostToken     string `json:"-"`
+	SkillsBundleURL        string `json:"skillsBundleUrl"`
+	SkillsBundleAuthHeader string `json:"-"`
 }
 
 type modelSettings struct {
@@ -203,25 +204,15 @@ func loadSettings(settings backend.AppInstanceSettings) appSettings {
 	loaded.SessionPostgresDSN = settings.DecryptedSecureJSONData["sessionPostgresDsn"]
 	loaded.AssistantHostURL = strings.TrimRight(strings.TrimSpace(loaded.AssistantHostURL), "/")
 	loaded.AssistantHostToken = settings.DecryptedSecureJSONData["assistantHostToken"]
-	if value := os.Getenv("PI_SESSION_POSTGRES_DSN"); value != "" {
-		loaded.SessionPostgresDSN = value
-	}
-	if value := os.Getenv("PI_SESSION_SCHEMA"); value != "" {
-		loaded.SessionSchema = value
-	}
+	loaded.SkillsBundleURL = strings.TrimSpace(loaded.SkillsBundleURL)
+	loaded.SkillsBundleAuthHeader = strings.TrimSpace(settings.DecryptedSecureJSONData["skillsBundleAuthHeader"])
 	if loaded.SessionSchema == "" {
 		loaded.SessionSchema = "grafana_pi"
-	}
-	if value := os.Getenv("PI_SESSION_NAMESPACE"); value != "" {
-		loaded.SessionNamespace = value
 	}
 	if loaded.SessionNamespace == "" {
 		loaded.SessionNamespace = "default"
 	}
 	loaded.PluginID = strings.TrimSpace(loaded.PluginID)
-	if envPluginID := strings.TrimSpace(os.Getenv("PI_PLUGIN_ID")); envPluginID != "" {
-		loaded.PluginID = envPluginID
-	}
 	if loaded.PluginID == "" {
 		loaded.PluginID = ID()
 	}

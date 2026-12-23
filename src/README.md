@@ -10,8 +10,8 @@ The analyst runs as the current Grafana user, respecting existing datasource, fo
 - **Dashboard authoring & bulk edits (`grafana-dashboard`, `jsonnet`, `workspace apply`):** Inspect and edit existing dashboards as working copies, generate new dashboards from Jsonnet with vendored libraries, validate structure and panel data, and apply changes only after in-chat approval of the exact diff (with full revert support).
 - **Alert rule troubleshooting (`grafana-alert`):** Inspect Grafana-managed alert rules linked to dashboard panels and stage reviewed updates while keeping provisioned rules read-only.
 - **Policy-restricted logs & SQL (`grafana-logs`, `grafana-sql`):** Optional admin-configured access to Elasticsearch log counts/structure (without exposing free-text fields unless explicitly allow-listed) and Microsoft SQL Server tables (with admin-approved visible string columns only).
-- **Durable chat storage:** Per-user chats persist in embedded SQLite by default, or in PostgreSQL for HA Grafana deployments.
-- **Custom skills:** Admins can supply instance-specific guidance via plugin configuration or a server-side `skills_path` directory.
+- **Durable chat storage:** Per-user chats persist in PostgreSQL when `sessionPostgresDsn` is configured (recommended for production and HA deployments), with a zero-disk in-memory SQLite store for local development and evaluation.
+- **Custom skills:** Admins can supply instance-specific guidance via plugin configuration (`customSkills`) or a remote HTTP(S) `.tar.gz` skills bundle (`skillsBundleUrl` with optional `skillsBundleAuthHeader` in `secureJsonData`).
 
 ## Security & architecture
 

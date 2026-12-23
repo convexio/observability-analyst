@@ -1,15 +1,20 @@
 package plugin
 
 import (
+	"archive/tar"
 	"bytes"
+	"compress/gzip"
+	"context"
+	"errors"
 	"fmt"
 	"io"
 	"net/http"
-	"os"
+	"net/url"
 	"path"
-	"path/filepath"
 	"regexp"
+	"sort"
 	"strings"
+	"time"
 	"unicode/utf8"
 
 	"github.com/grafana/grafana-plugin-sdk-go/backend/log"
@@ -18,28 +23,29 @@ import (
 	"github.com/convexio/observability-analyst/pkg/api"
 )
 
-// Custom skills can live in a directory of the Grafana server instead of the
-// plugin's jsonData, which Grafana limits to 64 KiB. The directory holds one
-// directory per skill, in the layout of the bundled skills:
+// Custom skills larger than Grafana's 64 KiB jsonData limit can be served from
+// a remote HTTP(S) .tar.gz bundle configured via skillsBundleUrl (with optional
+// Authorization header in secureJsonData.skillsBundleAuthHeader).
 //
-//	<skills path>/<name>/SKILL.md
-//	<skills path>/<name>/references/*.md (also templates/, assets/, scripts/)
+// Archive layout (an optional single top-level wrapper directory, such as a
+// GitHub or GitLab archive root, is stripped automatically):
 //
-// It is read on every request, so changes (such as an updated ConfigMap
-// mount) apply to the next chat without a restart.
+//	<name>/SKILL.md
+//	<name>/references/*.md (also templates/, assets/, scripts/)
 const (
-	maxDirectorySkills    = 100
+	maxSkillsArchiveBytes = 16 << 20
+	maxBundleSkills       = 100
 	maxSkillFileBytes     = 64 << 10
 	maxSkillResources     = 100
 	maxSkillResourceBytes = 256 << 10
 	maxSkillsTotalBytes   = 8 << 20
-	// Nesting below a resource directory; also stops symlink loops.
 	maxSkillResourceDepth = 8
+	skillsFetchTimeout    = 15 * time.Second
 )
 
 var (
 	skillNamePattern        = regexp.MustCompile(`^[a-z0-9](?:[a-z0-9-]{0,62}[a-z0-9])?$`)
-	skillResourceDirs       = []string{"assets", "references", "scripts", "templates"}
+	skillResourceDirs       = map[string]bool{"assets": true, "references": true, "scripts": true, "templates": true}
 	skillResourceExtensions = map[string]bool{
 		".css": true, ".csv": true, ".jq": true, ".json": true, ".jsonnet": true, ".libsonnet": true,
 		".md": true, ".promql": true, ".py": true, ".sh": true, ".ts": true, ".tsx": true, ".txt": true,
@@ -47,74 +53,213 @@ var (
 	}
 )
 
-// skillsPath is the skills directory: skills_path in the [plugin.<plugin id>]
-// section of grafana.ini, which Grafana passes as GF_PLUGIN_SKILLS_PATH, or
-// PI_SKILLS_PATH in Grafana's environment.
-func skillsPath() string {
-	if value := strings.TrimSpace(os.Getenv("GF_PLUGIN_SKILLS_PATH")); value != "" {
-		return value
-	}
-	return strings.TrimSpace(os.Getenv("PI_SKILLS_PATH"))
-}
-
 func (a *App) handleSkills(w http.ResponseWriter, req *http.Request) {
 	if req.Method != http.MethodGet {
 		writeJSONError(w, http.StatusMethodNotAllowed, "method not allowed")
 		return
 	}
-	root := skillsPath()
-	if root == "" {
+	bundleURL := strings.TrimSpace(a.settings.SkillsBundleURL)
+	if bundleURL == "" {
 		writeJSON(w, http.StatusOK, api.SkillsResponse{Skills: []api.Skill{}})
 		return
 	}
-	response := loadSkillsDirectory(root)
+	ctx, cancel := context.WithTimeout(req.Context(), skillsFetchTimeout)
+	defer cancel()
+	response := a.loadSkillsBundle(ctx, bundleURL, a.settings.SkillsBundleAuthHeader)
 	for _, skillErr := range response.Errors {
 		log.DefaultLogger.Warn("Skipped custom skill file", "path", skillErr.Path, "error", skillErr.Error)
 	}
 	writeJSON(w, http.StatusOK, response)
 }
 
-func loadSkillsDirectory(root string) api.SkillsResponse {
+func (a *App) loadSkillsBundle(ctx context.Context, rawURL, authHeader string) api.SkillsResponse {
 	response := api.SkillsResponse{Configured: true, Skills: []api.Skill{}}
-	fail := func(name string, err error) {
-		response.Errors = append(response.Errors, api.SkillError{Path: name, Error: err.Error()})
-	}
-	entries, err := os.ReadDir(root)
-	if err != nil {
-		fail(".", err)
+	parsed, err := url.Parse(rawURL)
+	if err != nil || (parsed.Scheme != "http" && parsed.Scheme != "https") || parsed.Host == "" {
+		response.Errors = append(response.Errors, api.SkillError{Path: ".", Error: "skillsBundleUrl must be an http:// or https:// URL"})
 		return response
 	}
-	total := 0
-	for _, entry := range entries {
-		name := entry.Name()
-		// Kubernetes ConfigMap mounts keep their data in ..data and timestamped dot directories.
-		if strings.HasPrefix(name, ".") {
-			continue
-		}
-		dir := filepath.Join(root, name)
-		// Follows symlinks: ConfigMap mounts link every entry.
-		if info, err := os.Stat(dir); err != nil || !info.IsDir() {
-			continue
-		}
-		if len(response.Skills) == maxDirectorySkills {
-			fail(name, fmt.Errorf("more than %d skills; the rest are skipped", maxDirectorySkills))
+	req, err := http.NewRequestWithContext(ctx, http.MethodGet, parsed.String(), nil)
+	if err != nil {
+		response.Errors = append(response.Errors, api.SkillError{Path: ".", Error: err.Error()})
+		return response
+	}
+	if authHeader != "" {
+		req.Header.Set("Authorization", authHeader)
+	}
+	client := a.httpClient
+	if client == nil {
+		client = &http.Client{Timeout: skillsFetchTimeout}
+	}
+	resp, err := client.Do(req)
+	if err != nil {
+		response.Errors = append(response.Errors, api.SkillError{Path: ".", Error: err.Error()})
+		return response
+	}
+	defer func() { _ = resp.Body.Close() }()
+	if resp.StatusCode != http.StatusOK {
+		response.Errors = append(response.Errors, api.SkillError{Path: ".", Error: fmt.Sprintf("HTTP %d fetching skills bundle", resp.StatusCode)})
+		return response
+	}
+	data, err := io.ReadAll(io.LimitReader(resp.Body, maxSkillsArchiveBytes+1))
+	if err != nil {
+		response.Errors = append(response.Errors, api.SkillError{Path: ".", Error: err.Error()})
+		return response
+	}
+	if int64(len(data)) > maxSkillsArchiveBytes {
+		response.Errors = append(response.Errors, api.SkillError{Path: ".", Error: fmt.Sprintf("skills bundle exceeds %d bytes", maxSkillsArchiveBytes)})
+		return response
+	}
+	return loadSkillsTarGz(data)
+}
+
+type archiveEntry struct {
+	relPath string
+	data    []byte
+	err     error
+}
+
+func loadSkillsTarGz(archive []byte) api.SkillsResponse {
+	response := api.SkillsResponse{Configured: true, Skills: []api.Skill{}}
+	fail := func(p string, err error) {
+		response.Errors = append(response.Errors, api.SkillError{Path: p, Error: err.Error()})
+	}
+	gz, err := gzip.NewReader(bytes.NewReader(archive))
+	if err != nil {
+		fail(".", fmt.Errorf("invalid gzip archive: %w", err))
+		return response
+	}
+	defer func() { _ = gz.Close() }()
+
+	tr := tar.NewReader(gz)
+	var rawEntries []archiveEntry
+	var totalRead int64
+	for {
+		hdr, err := tr.Next()
+		if errors.Is(err, io.EOF) {
 			break
 		}
-		skill, size, errs := loadSkill(dir, name)
+		if err != nil {
+			fail(".", fmt.Errorf("invalid tar archive: %w", err))
+			return response
+		}
+		if hdr.Typeflag != tar.TypeReg {
+			continue
+		}
+		cleaned, ok := cleanArchivePath(hdr.Name)
+		if !ok {
+			continue
+		}
+		limit := int64(maxSkillResourceBytes)
+		if path.Base(cleaned) == "SKILL.md" {
+			limit = maxSkillFileBytes
+		}
+		content, err := io.ReadAll(io.LimitReader(tr, limit+1))
+		if err != nil {
+			rawEntries = append(rawEntries, archiveEntry{relPath: cleaned, err: err})
+			continue
+		}
+		if int64(len(content)) > limit {
+			rawEntries = append(rawEntries, archiveEntry{relPath: cleaned, err: fmt.Errorf("larger than %d bytes", limit)})
+			continue
+		}
+		totalRead += int64(len(content))
+		if totalRead > maxSkillsTotalBytes*2 {
+			fail(".", fmt.Errorf("archive uncompressed text exceeds safety limit"))
+			return response
+		}
+		rawEntries = append(rawEntries, archiveEntry{relPath: cleaned, data: content})
+	}
+
+	entries := stripCommonArchiveRoot(rawEntries)
+	bySkill := map[string][]archiveEntry{}
+	var skillNames []string
+	for _, entry := range entries {
+		slash := strings.IndexByte(entry.relPath, '/')
+		if slash <= 0 {
+			continue
+		}
+		dirName := entry.relPath[:slash]
+		if strings.HasPrefix(dirName, ".") {
+			continue
+		}
+		rest := entry.relPath[slash+1:]
+		if _, exists := bySkill[dirName]; !exists {
+			skillNames = append(skillNames, dirName)
+		}
+		bySkill[dirName] = append(bySkill[dirName], archiveEntry{relPath: rest, data: entry.data, err: entry.err})
+	}
+	sort.Strings(skillNames)
+
+	total := 0
+	for _, dirName := range skillNames {
+		if len(response.Skills) == maxBundleSkills {
+			fail(dirName, fmt.Errorf("more than %d skills; the rest are skipped", maxBundleSkills))
+			break
+		}
+		skill, size, errs := buildSkillFromEntries(dirName, bySkill[dirName])
 		for _, skillErr := range errs {
-			fail(skillErr.Path, fmt.Errorf("%s", skillErr.Error))
+			fail(skillErr.Path, errors.New(skillErr.Error))
 		}
 		if skill == nil {
 			continue
 		}
 		if total+size > maxSkillsTotalBytes {
-			fail(name, fmt.Errorf("the skills exceed %d bytes together; this and later skills are skipped", maxSkillsTotalBytes))
+			fail(dirName, fmt.Errorf("the skills exceed %d bytes together; this and later skills are skipped", maxSkillsTotalBytes))
 			break
 		}
 		total += size
 		response.Skills = append(response.Skills, *skill)
 	}
 	return response
+}
+
+func cleanArchivePath(name string) (string, bool) {
+	cleaned := path.Clean(strings.TrimPrefix(strings.ReplaceAll(name, "\\", "/"), "./"))
+	cleaned = strings.TrimPrefix(cleaned, "/")
+	if cleaned == "" || cleaned == "." || strings.HasPrefix(cleaned, "../") || cleaned == ".." {
+		return "", false
+	}
+	for _, seg := range strings.Split(cleaned, "/") {
+		if seg == "" || seg == ".." || strings.HasPrefix(seg, ".") {
+			return "", false
+		}
+	}
+	return cleaned, true
+}
+
+// stripCommonArchiveRoot removes a single shared top-level wrapper directory
+// (e.g. "repo-main/" from GitHub/GitLab tarballs) when it is not itself a skill.
+func stripCommonArchiveRoot(entries []archiveEntry) []archiveEntry {
+	if len(entries) == 0 {
+		return entries
+	}
+	var root string
+	for _, e := range entries {
+		slash := strings.IndexByte(e.relPath, '/')
+		if slash <= 0 {
+			return entries
+		}
+		prefix := e.relPath[:slash]
+		rest := e.relPath[slash+1:]
+		if root == "" {
+			root = prefix
+		} else if root != prefix {
+			return entries
+		}
+		if rest == "SKILL.md" {
+			return entries
+		}
+	}
+	stripped := make([]archiveEntry, 0, len(entries))
+	for _, e := range entries {
+		stripped = append(stripped, archiveEntry{
+			relPath: e.relPath[len(root)+1:],
+			data:    e.data,
+			err:     e.err,
+		})
+	}
+	return stripped
 }
 
 type skillFrontmatter struct {
@@ -124,11 +269,20 @@ type skillFrontmatter struct {
 	Activation             *api.SkillActivation `json:"activation"`
 }
 
-// loadSkill reads one skill directory. It returns nil when SKILL.md is
-// missing or invalid; resources that cannot be read are skipped and reported.
-func loadSkill(dir, dirName string) (*api.Skill, int, []api.SkillError) {
+func buildSkillFromEntries(dirName string, entries []archiveEntry) (*api.Skill, int, []api.SkillError) {
+	sort.Slice(entries, func(i, j int) bool { return entries[i].relPath < entries[j].relPath })
 	skillFile := path.Join(dirName, "SKILL.md")
-	source, err := readSkillText(filepath.Join(dir, "SKILL.md"), maxSkillFileBytes)
+	var skillEntry *archiveEntry
+	for i := range entries {
+		if entries[i].relPath == "SKILL.md" {
+			skillEntry = &entries[i]
+			break
+		}
+	}
+	if skillEntry == nil {
+		return nil, 0, []api.SkillError{{Path: skillFile, Error: "missing SKILL.md"}}
+	}
+	source, err := decodeSkillText(skillEntry.data, skillEntry.err)
 	if err != nil {
 		return nil, 0, []api.SkillError{{Path: skillFile, Error: err.Error()}}
 	}
@@ -149,75 +303,43 @@ func loadSkill(dir, dirName string) (*api.Skill, int, []api.SkillError) {
 	}
 	size := len(skill.Content)
 	var errs []api.SkillError
-	for _, resourceDir := range skillResourceDirs {
-		walkSkillResources(dir, resourceDir, 0, func(relative string, err error) {
-			if err == nil && len(skill.Resources) == maxSkillResources {
-				err = fmt.Errorf("more than %d resources; the rest are skipped", maxSkillResources)
-			}
-			var content string
-			if err == nil {
-				content, err = readSkillText(filepath.Join(dir, filepath.FromSlash(relative)), maxSkillResourceBytes)
-			}
-			if err != nil {
-				errs = append(errs, api.SkillError{Path: path.Join(dirName, relative), Error: err.Error()})
-				return
-			}
-			content = strings.TrimRight(content, " \t\r\n")
-			size += len(content)
-			skill.Resources = append(skill.Resources, api.SkillResource{Path: relative, Content: content})
-		})
+	for _, entry := range entries {
+		if entry.relPath == "SKILL.md" {
+			continue
+		}
+		slash := strings.IndexByte(entry.relPath, '/')
+		if slash <= 0 || !skillResourceDirs[entry.relPath[:slash]] {
+			continue
+		}
+		if strings.Count(entry.relPath, "/") > maxSkillResourceDepth {
+			errs = append(errs, api.SkillError{Path: path.Join(dirName, entry.relPath), Error: fmt.Sprintf("nested more than %d directories deep", maxSkillResourceDepth)})
+			continue
+		}
+		if !skillResourceExtensions[strings.ToLower(path.Ext(entry.relPath))] {
+			continue
+		}
+		if len(skill.Resources) == maxSkillResources {
+			errs = append(errs, api.SkillError{Path: path.Join(dirName, entry.relPath), Error: fmt.Sprintf("more than %d resources; the rest are skipped", maxSkillResources)})
+			continue
+		}
+		content, err := decodeSkillText(entry.data, entry.err)
+		if err != nil {
+			errs = append(errs, api.SkillError{Path: path.Join(dirName, entry.relPath), Error: err.Error()})
+			continue
+		}
+		content = strings.TrimRight(content, " \t\r\n")
+		size += len(content)
+		skill.Resources = append(skill.Resources, api.SkillResource{Path: entry.relPath, Content: content})
 	}
 	return skill, size, errs
 }
 
-// walkSkillResources visits the text files below dir/relative in name order.
-func walkSkillResources(dir, relative string, depth int, visit func(relative string, err error)) {
-	entries, err := os.ReadDir(filepath.Join(dir, filepath.FromSlash(relative)))
-	if err != nil {
-		if depth > 0 || !os.IsNotExist(err) {
-			visit(relative, err)
-		}
-		return
-	}
-	for _, entry := range entries {
-		if strings.HasPrefix(entry.Name(), ".") {
-			continue
-		}
-		child := path.Join(relative, entry.Name())
-		info, err := os.Stat(filepath.Join(dir, filepath.FromSlash(child)))
-		if err != nil {
-			visit(child, err)
-			continue
-		}
-		if info.IsDir() {
-			if depth+1 >= maxSkillResourceDepth {
-				visit(child, fmt.Errorf("nested more than %d directories deep", maxSkillResourceDepth))
-				continue
-			}
-			walkSkillResources(dir, child, depth+1, visit)
-			continue
-		}
-		if info.Mode().IsRegular() && skillResourceExtensions[strings.ToLower(path.Ext(child))] {
-			visit(child, nil)
-		}
-	}
-}
-
-func readSkillText(file string, limit int64) (string, error) {
-	f, err := os.Open(file)
-	if err != nil {
-		return "", err
-	}
-	defer func() { _ = f.Close() }()
-	data, err := io.ReadAll(io.LimitReader(f, limit+1))
-	if err != nil {
-		return "", err
-	}
-	if int64(len(data)) > limit {
-		return "", fmt.Errorf("larger than %d bytes", limit)
+func decodeSkillText(data []byte, readErr error) (string, error) {
+	if readErr != nil {
+		return "", readErr
 	}
 	if !utf8.Valid(data) {
-		return "", fmt.Errorf("not UTF-8 text")
+		return "", errors.New("not UTF-8 text")
 	}
 	return string(bytes.ReplaceAll(data, []byte("\r\n"), []byte("\n"))), nil
 }

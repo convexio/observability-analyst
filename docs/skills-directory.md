@@ -1,18 +1,18 @@
-# Skills directory
+# Skills bundle
 
 Custom skills can be stored in two places:
 
 - **Plugin settings** (`jsonData.customSkills`, edited on the plugin's configuration page). Grafana rejects plugin settings larger than 64 KiB (`pluginsettings.jsonDataTooLarge`, Grafana 13.3 and later), and a provisioning file that exceeds the limit stops Grafana from starting. Use them for a few short skills.
-- **A skills directory on the Grafana server.** The plugin backend reads it, so its size is not limited by plugin settings. Use it for skills with longer references, and to manage skills as files in Git.
+- **A remote `.tar.gz` skills bundle** (`jsonData.skillsBundleUrl`). The plugin backend fetches and unpacks it over HTTP(S) without touching the Grafana host filesystem, so its size is not limited by plugin settings and it works on Grafana Cloud as well as self-hosted deployments. Use it for skills with longer references and Git-managed skill libraries (for example a GitHub or GitLab archive URL, or an internal artifact server).
 
-Both kinds work the same in a chat: they are listed in the system prompt, activate by keyword, regex, or `$skill-name`, and are mounted read-only under `/.agents/skills/<name>/`. A skill in the directory replaces a skill of the same name in the plugin settings; bundled skills cannot be replaced. Skills move between the two without changing their identity: both are reported as `custom` with the ID `plugin-config/customSkills/<name>` in the `grafana_plugin_assistant_skill_usage_total` metric.
+Both kinds work the same in a chat: they are listed in the system prompt, activate by keyword, regex, or `$skill-name`, and are mounted read-only under `/.agents/skills/<name>/`. A skill in the bundle replaces a skill of the same name in the plugin settings; bundled skills cannot be replaced. Skills move between the two without changing their identity: both are reported as `custom` with the ID `plugin-config/customSkills/<name>` in the `grafana_plugin_assistant_skill_usage_total` metric.
 
-## Layout
+## Archive layout
 
-The directory has one directory per skill, in the layout of the bundled skills under `assistant/skills/`:
+The `.tar.gz` archive contains one directory per skill, in the layout of the bundled skills under `assistant/skills/` (a single top-level wrapper directory such as `my-skills-main/` from a GitHub or GitLab tarball is stripped automatically):
 
 ```text
-<skills path>/
+<optional-root>/
   team-runbook/
     SKILL.md
     references/escalation.md
@@ -44,77 +44,31 @@ Check the service's error ratio first, then follow `references/escalation.md`.
 
 Text files below `references/`, `templates/`, `assets/`, and `scripts/` become the skill's resources (`.md`, `.txt`, `.json`, `.yaml`, `.yml`, `.csv`, `.promql`, `.jq`, `.py`, `.sh`, `.jsonnet`, `.libsonnet`, `.css`, `.ts`, `.tsx`). Other files, and files and directories whose names start with a dot, are ignored.
 
-Limits: 100 skills, 64 KiB per `SKILL.md`, 100 resources of up to 256 KiB per skill, and 8 MiB for all skills together. Invalid skills and files are skipped; the plugin's configuration page and Grafana's log name them and the reason.
+Limits: 16 MiB compressed archive, 100 skills, 64 KiB per `SKILL.md`, 100 resources of up to 256 KiB per skill, and 8 MiB for all skills together. Invalid skills and files are skipped; the plugin's configuration page and Grafana's log name them and the reason.
 
-The directory is read for every chat, so changes apply to the next chat without restarting Grafana.
+The bundle is fetched for every chat, so published archive updates apply to the next chat without restarting Grafana.
 
 ## Configuration
 
-Set the directory in the plugin's section of `grafana.ini` (with the plugin ID of your build, `convexio-analyst-app` or `grafana-assistant-app`):
-
-```ini
-[plugin.grafana-assistant-app]
-skills_path = /var/lib/grafana-assistant/skills
-```
-
-Grafana passes the section's keys to the plugin's backend process, so no other setting is needed. The directory must be readable by the Grafana process; with several Grafana replicas, give every replica the same files.
-
-Alternatively, set `PI_SKILLS_PATH` in Grafana's environment. Grafana forwards its environment to the plugin only when the plugin ID is listed in `[plugins] forward_host_env_vars`, so `grafana.ini` is usually simpler.
-
-The plugin's configuration page lists the skills of the directory above the plugin settings' custom skills, with the files it skipped.
-
-## Kubernetes
-
-Keep each skill as files in Git and mount them from a ConfigMap. ConfigMap keys cannot contain `/`, so map the keys to the directory layout with `items`. With the [Grafana Helm chart](https://github.com/grafana/helm-charts/tree/main/charts/grafana):
+Configure `skillsBundleUrl` (and optionally `secureJsonData.skillsBundleAuthHeader` for private endpoints) in plugin provisioning:
 
 ```yaml
-grafana.ini:
-  plugin.grafana-assistant-app:
-    skills_path: /var/lib/grafana-assistant/skills
-
-extraConfigmapMounts:
-  - name: assistant-skills
-    configMap: grafana-assistant-skills
-    mountPath: /var/lib/grafana-assistant/skills
-    readOnly: true
-    items:
-      - key: team-runbook.SKILL.md
-        path: team-runbook/SKILL.md
-      - key: team-runbook.escalation.md
-        path: team-runbook/references/escalation.md
+apiVersion: 1
+apps:
+  - type: convexio-analyst-app
+    org_id: 1
+    disabled: false
+    jsonData:
+      skillsBundleUrl: https://example.com/observability-skills/latest.tar.gz
+    secureJsonData:
+      # Optional Authorization header value, e.g. "Bearer <token>"
+      skillsBundleAuthHeader: $__env{SKILLS_BUNDLE_AUTH_HEADER}
 ```
 
-The ConfigMap, for example rendered from the files with Helm's `.Files.Get` or created with `kubectl create configmap grafana-assistant-skills --from-file=team-runbook.SKILL.md=skills/team-runbook/SKILL.md ...`:
-
-```yaml
-apiVersion: v1
-kind: ConfigMap
-metadata:
-  name: grafana-assistant-skills
-data:
-  team-runbook.SKILL.md: |
-    ---
-    name: team-runbook
-    description: Incident workflow of the platform team. Use for incidents, outages, and escalations.
-    activation:
-      keywords: [incident, outage, escalation]
-    ---
-
-    # Team Runbook
-    ...
-  team-runbook.escalation.md: |
-    # Escalation
-    ...
-```
-
-A ConfigMap holds up to 1 MiB. For more, mount one ConfigMap per skill at `<skills path>/<name>`, with `items` such as `{key: escalation.md, path: references/escalation.md}`. The plugin follows the symlinks of ConfigMap volumes, and Kubernetes updates mounted ConfigMaps (without `subPath`) in place, so changed skills reach the next chat without a Grafana restart.
+Use `grafana-assistant-app` instead of `convexio-analyst-app` when running the variant build. The plugin's configuration page lists the skills loaded from the bundle above the plugin settings' custom skills, along with any skipped files.
 
 ## Moving skills out of the plugin settings
 
 1. Write each skill of `jsonData.customSkills` as `<name>/SKILL.md`: its `name`, `description`, and `activation` become the frontmatter, its `content` the body, and each resource a file at its `path`.
-2. Deploy the directory and `skills_path`. The configuration page marks the plugin-settings skills that the directory now replaces.
+2. Package the skills directory as a `.tar.gz` archive (or point `skillsBundleUrl` at a Git repository tarball URL) and configure `skillsBundleUrl`. The configuration page marks the plugin-settings skills that the bundle now replaces.
 3. Remove those skills from `jsonData.customSkills`.
-
-## Local development
-
-The local Grafana containers mount `provisioning/grafana.ini`, which sets `skills_path` to `provisioning/skills`. The sample skill `demo-runbook` there activates with `$demo-runbook`; check it in a chat with `!ls /.agents/skills`.

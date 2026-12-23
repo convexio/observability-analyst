@@ -24,7 +24,7 @@ func ValidSchema(schema string) bool {
 
 func lockKey(value string) int64 {
 	sum := sha256.Sum256([]byte(value))
-	return int64(binary.BigEndian.Uint64(sum[:8]))
+	return int64(binary.BigEndian.Uint64(sum[:8]) & 0x7fffffffffffffff)
 }
 
 // OpenPostgres connects to PostgreSQL and migrates the chat tables in a

@@ -5,9 +5,9 @@ apps:
     disabled: false
     jsonData:
       accessMode: all
-      sessionSchema: grafana_pi
-      sessionNamespace: ha-test
-      sessionGrafanaUrl: http://localhost:3000/
+      sessionSchema: $__env{PI_SESSION_SCHEMA}
+      sessionNamespace: $__env{PI_SESSION_NAMESPACE}
+      sessionGrafanaUrl: $__env{PI_SESSION_GRAFANA_URL}
       openAIBaseUrl: http://host.docker.internal:8080/v1
       isOpenAIAPIKeySet: true
       models:

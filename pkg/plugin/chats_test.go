@@ -9,7 +9,6 @@ import (
 	"fmt"
 	"net/http"
 	"net/http/httptest"
-	"path/filepath"
 	"strconv"
 	"strings"
 	"testing"
@@ -117,7 +116,7 @@ func newChatTestEnv(t *testing.T) *chatTestEnv {
 	if err != nil {
 		t.Fatal(err)
 	}
-	store, err := chatlog.OpenSQLite(t.Context(), filepath.Join(t.TempDir(), "chats.db"))
+	store, err := chatlog.OpenMemory(t.Context(), "")
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -338,7 +337,6 @@ func TestChatRouteErrors(t *testing.T) {
 }
 
 func TestCheckHealthReportsChatStorage(t *testing.T) {
-	t.Setenv("GF_PLUGIN_SQLITE_PATH", filepath.Join(t.TempDir(), "data", "chats.db"))
 	app := &App{settings: appSettings{PluginID: "grafana-assistant-app", OpenAIAPIKey: "key", Models: []modelSettings{{ID: "m", Default: true}}}}
 	defer app.Dispose()
 	res, err := app.CheckHealth(t.Context(), &backend.CheckHealthRequest{})

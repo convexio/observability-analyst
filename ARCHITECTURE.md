@@ -561,9 +561,9 @@ skills. The skills mount (`workspace/mounts.ts`) exposes every skill file and
 resource read-only, so the model reads a non-active skill or a reference with
 `read`. There is no separate skill resource tool.
 
-Custom skills are stored in `jsonData` or in the skills directory of the
-Grafana server (`skills_path`, docs/skills-directory.md), which the backend
-reads for every request of `/skills` (`pkg/plugin/skills.go`) because Grafana
+Custom skills are stored in `jsonData` or fetched from a remote `.tar.gz`
+skills bundle (`skillsBundleUrl`, docs/skills-directory.md), which the backend
+loads for every request of `/skills` (`pkg/plugin/skills.go`) because Grafana
 limits `jsonData` to 64 KiB. `skills/catalog.ts` merges bundled, directory, and
 `jsonData` skills in that order; an earlier skill wins over a later one of the
 same name. The chat and the assistant host load the directory skills before a

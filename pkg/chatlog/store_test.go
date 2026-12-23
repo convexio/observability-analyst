@@ -6,7 +6,6 @@ import (
 	"errors"
 	"fmt"
 	"os"
-	"path/filepath"
 	"strings"
 	"sync"
 	"testing"
@@ -17,7 +16,7 @@ type opener func(t *testing.T) Store
 
 func sqliteStore(t *testing.T) Store {
 	t.Helper()
-	s, err := OpenSQLite(t.Context(), filepath.Join(t.TempDir(), "nested", "chats.db"))
+	s, err := OpenMemory(t.Context(), "")
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -711,13 +710,13 @@ func runContract(t *testing.T, open opener) {
 	})
 }
 
-func TestSQLiteSharedAcrossInstances(t *testing.T) {
-	path := filepath.Join(t.TempDir(), "chats.db")
-	a, err := OpenSQLite(t.Context(), path)
+func TestMemorySharedAcrossInstances(t *testing.T) {
+	name := fmt.Sprintf("shared-%d", time.Now().UnixNano())
+	a, err := OpenMemory(t.Context(), name)
 	if err != nil {
 		t.Fatal(err)
 	}
-	b, err := OpenSQLite(t.Context(), path)
+	b, err := OpenMemory(t.Context(), name)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -733,48 +732,11 @@ func TestSQLiteSharedAcrossInstances(t *testing.T) {
 		t.Fatal(err)
 	}
 	_ = b.Close()
-	sqliteMu.Lock()
-	n := len(sqliteDBs)
-	sqliteMu.Unlock()
-	if n != 0 {
+	memoryMu.Lock()
+	_, stillOpen := memoryDBs[name]
+	memoryMu.Unlock()
+	if stillOpen {
 		t.Fatal("database not released")
-	}
-	c, err := OpenSQLite(t.Context(), path)
-	if err != nil {
-		t.Fatal(err)
-	}
-	defer func() { _ = c.Close() }()
-	page, err := c.List(t.Context(), "s", "", 10)
-	if err != nil || len(page.Items) != 1 {
-		t.Fatalf("%+v %v", page, err)
-	}
-	info, err := os.Stat(path)
-	if err != nil || info.Mode().Perm() != 0o600 {
-		t.Fatal(info, err)
-	}
-}
-
-func TestSQLitePath(t *testing.T) {
-	got, err := defaultSQLitePath("/var/lib/grafana/plugins/grafana-assistant-app/gpx_grafana_assistant_app_linux_arm64", "grafana-assistant-app")
-	if err != nil || got != "/var/lib/grafana/plugin-data/grafana-assistant-app/chats.db" {
-		t.Fatal(got, err)
-	}
-	if _, err = defaultSQLitePath("/x/y/z", "../evil"); err == nil {
-		t.Fatal("accepted plugin ID with a path separator")
-	}
-	t.Setenv("GF_PLUGIN_SQLITE_PATH", "")
-	t.Setenv("PI_SESSION_SQLITE_PATH", "/data/pi.db")
-	if got, _ = SQLitePath("p"); got != "/data/pi.db" {
-		t.Fatal(got)
-	}
-	t.Setenv("GF_PLUGIN_SQLITE_PATH", "/grafana/chats.db")
-	if got, _ = SQLitePath("p"); got != "/grafana/chats.db" {
-		t.Fatal(got)
-	}
-	t.Setenv("GF_PLUGIN_SQLITE_PATH", "")
-	t.Setenv("PI_SESSION_SQLITE_PATH", "")
-	if got, err = SQLitePath("p"); err != nil || !strings.HasSuffix(got, filepath.Join("plugin-data", "p", "chats.db")) {
-		t.Fatal(got, err)
 	}
 }
 

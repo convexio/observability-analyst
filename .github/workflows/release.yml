@@ -100,7 +100,7 @@ jobs:
         uses: grafana/plugin-actions/package-plugin@main
         with:
           policy_token: ${{ vars.ENABLE_COMMUNITY_SIGNING == 'true' && secrets.GRAFANA_ACCESS_POLICY_TOKEN || '' }}
-          go-version: '1.26'
+          go-version: '1.27'
           node-version: '24'
 
       - name: Generate artifact attestation

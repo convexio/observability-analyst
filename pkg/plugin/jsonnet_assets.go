@@ -3,7 +3,6 @@ package plugin
 import (
 	"embed"
 	"fmt"
-	"io/fs"
 	"path"
 	"strings"
 
@@ -18,7 +17,7 @@ const (
 )
 
 type embeddedJsonnetImporter struct {
-	files    fs.FS
+	files    embed.FS
 	contents map[string]jsonnet.Contents
 }
 
@@ -36,7 +35,7 @@ func (i *embeddedJsonnetImporter) Import(importedFrom, importedPath string) (jso
 		if contents, ok := i.contents[candidate]; ok {
 			return contents, candidate, nil
 		}
-		content, err := fs.ReadFile(i.files, candidate)
+		content, err := i.files.ReadFile(candidate)
 		if err == nil {
 			contents := jsonnet.MakeContentsRaw(content)
 			i.contents[candidate] = contents

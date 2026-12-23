@@ -8,7 +8,6 @@ import (
 	"fmt"
 	"io"
 	"net/http"
-	"os"
 	"strconv"
 	"strings"
 	"time"
@@ -65,9 +64,6 @@ func (a *App) sessionIdentity(r *http.Request) (sessionIdentity, error) {
 	if base := a.settings.SessionGrafanaURL; base != "" {
 		keysURL = strings.TrimRight(base, "/") + "/api/signing-keys/keys"
 	}
-	if base := os.Getenv("PI_SESSION_GRAFANA_URL"); base != "" {
-		keysURL = strings.TrimRight(base, "/") + "/api/signing-keys/keys"
-	}
 	a.chatMu.Lock()
 	if a.idKeys == nil || a.idKeysURL != keysURL {
 		a.idKeys = authn.NewKeyRetriever(authn.KeyRetrieverConfig{SigningKeysURL: keysURL}, authn.WithHTTPClientKeyRetrieverOpt(&http.Client{Timeout: 5 * time.Second}))
@@ -108,12 +104,11 @@ func (a *App) chatBackendName() string {
 	if a.settings.SessionPostgresDSN != "" {
 		return "PostgreSQL"
 	}
-	return "SQLite"
+	return "in-memory SQLite"
 }
 
 // getChatStore opens the chat store on first use: PostgreSQL when a DSN is
-// configured, otherwise the embedded SQLite database. Failures are retried on
-// the next call.
+// configured, otherwise in-memory SQLite. Failures are retried on the next call.
 func (a *App) getChatStore(ctx context.Context) (chatlog.Store, error) {
 	a.chatMu.Lock()
 	defer a.chatMu.Unlock()
@@ -128,10 +123,7 @@ func (a *App) getChatStore(ctx context.Context) (chatlog.Store, error) {
 	if a.settings.SessionPostgresDSN != "" {
 		s, err = chatlog.OpenPostgres(ctx, a.settings.SessionPostgresDSN, a.settings.SessionSchema)
 	} else {
-		var path string
-		if path, err = chatlog.SQLitePath(a.settings.PluginID); err == nil {
-			s, err = chatlog.OpenSQLite(ctx, path)
-		}
+		s, err = chatlog.OpenMemory(ctx, a.settings.PluginID)
 	}
 	if err != nil {
 		return nil, err

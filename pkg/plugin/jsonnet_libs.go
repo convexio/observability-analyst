@@ -3,8 +3,8 @@ package plugin
 import (
 	"encoding/json"
 	"fmt"
-	"io/fs"
 	"net/http"
+	"path"
 	"sort"
 	"strings"
 
@@ -54,25 +54,35 @@ func jsonnetLibFiles(pkg string) ([]api.JsonnetLibFile, error) {
 		packages = []string{pkg}
 	}
 	files := []api.JsonnetLibFile{}
-	for _, name := range packages {
-		root := jsonnetVendorRoot + "/" + name
-		err := fs.WalkDir(jsonnetAssets, root, func(filePath string, entry fs.DirEntry, err error) error {
-			if err != nil || entry.IsDir() {
-				return err
+	var walk func(dir string) error
+	walk = func(dir string) error {
+		entries, err := jsonnetAssets.ReadDir(dir)
+		if err != nil {
+			return err
+		}
+		for _, entry := range entries {
+			entryPath := path.Join(dir, entry.Name())
+			if entry.IsDir() {
+				if err := walk(entryPath); err != nil {
+					return err
+				}
+				continue
 			}
-			content, err := fs.ReadFile(jsonnetAssets, filePath)
+			content, err := jsonnetAssets.ReadFile(entryPath)
 			if err != nil {
 				return err
 			}
-			file := api.JsonnetLibFile{Path: strings.TrimPrefix(filePath, jsonnetVendorRoot+"/"), Size: len(content)}
+			file := api.JsonnetLibFile{Path: strings.TrimPrefix(entryPath, jsonnetVendorRoot+"/"), Size: len(content)}
 			if withContent {
 				text := string(content)
 				file.Content = &text
 			}
 			files = append(files, file)
-			return nil
-		})
-		if err != nil {
+		}
+		return nil
+	}
+	for _, name := range packages {
+		if err := walk(path.Join(jsonnetVendorRoot, name)); err != nil {
 			return nil, fmt.Errorf("read %s: %w", name, err)
 		}
 	}

@@ -89,4 +89,6 @@ export type PiAppJsonData = {
   sqlDatasources?: PiAppSqlDatasource[];
   systemPromptAddendum?: string;
   customSkills?: PiAppCustomSkill[];
+  /** Optional HTTP(S) URL of a `.tar.gz` archive containing custom skills. */
+  skillsBundleUrl?: string;
 };

@@ -47,27 +47,14 @@ it started with.
 
 ## Backends
 
-### SQLite (default)
+### In-memory SQLite (default)
 
-Without PostgreSQL configuration the backend stores chats in an embedded SQLite
-database (pure Go, WAL mode). The path is, in order:
-
-1. `sqlite_path` in the plugin's section of `grafana.ini`, which Grafana passes
-   to the plugin as `GF_PLUGIN_SQLITE_PATH`:
-
-   ```ini
-   [plugin.grafana-assistant-app]
-   sqlite_path = /var/lib/grafana/plugin-data/grafana-assistant-app/chats.db
-   ```
-
-2. `PI_SESSION_SQLITE_PATH`, if the plugin process receives it.
-3. `<parent of the plugins directory>/plugin-data/<plugin ID>/chats.db`, for
-   example `/var/lib/grafana/plugin-data/grafana-assistant-app/chats.db` in the
-   Grafana container image.
-
-The file lives outside the plugin's own directory, so upgrading the plugin
-keeps it. Include it in backups. Each Grafana replica has its own SQLite file;
-use PostgreSQL when Grafana runs with more than one replica.
+Without PostgreSQL configuration the backend stores chats in a pure-Go
+in-memory SQLite database. The plugin never reads or writes the Grafana host
+filesystem, so it works out of the box on single-node evaluation instances and
+Grafana Cloud. Chats in the default in-memory store are cleared when the plugin
+process restarts; configure PostgreSQL below for durable and multi-replica
+chat storage.
 
 ### PostgreSQL (HA)
 
@@ -117,10 +104,9 @@ The DSN belongs in `secureJsonData`, never in `jsonData`. Use `convexio-analyst-
 instead of `grafana-assistant-app` for the default plugin ID; the two variants
 keep separate chats even when they share a schema.
 
-The backend also reads `PI_SESSION_POSTGRES_DSN`, `PI_SESSION_SCHEMA`,
-`PI_SESSION_NAMESPACE` and `PI_SESSION_GRAFANA_URL` if its process receives
-them. Recent Grafana versions filter plugin process environments, so prefer
-provisioning with Grafana's environment expansion.
+Configure all session storage settings through Grafana plugin provisioning
+(`jsonData` and `secureJsonData` with `$__env{...}` expansion). The backend
+does not read host environment variables directly.
 
 Each plugin instance (normally one per organization and plugin variant) opens
 at most four connections per Grafana replica, lazily. Statements time out after

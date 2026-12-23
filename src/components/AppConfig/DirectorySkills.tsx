@@ -6,7 +6,7 @@ import type { SkillsResponse } from '../../generated/api';
 import { fetchDirectorySkills } from '../../pages/Chat/skills/directoryClient';
 import { testIds } from '../testIds';
 
-/** The skills of the server's skills directory (`skills_path` in grafana.ini), read-only. */
+/** The skills loaded from the configured remote skills bundle (`skillsBundleUrl`), read-only. */
 export function DirectorySkills({ customSkillNames }: { customSkillNames: readonly string[] }) {
   const s = useStyles2(getStyles);
   const [response, setResponse] = useState<SkillsResponse>();
@@ -24,7 +24,7 @@ export function DirectorySkills({ customSkillNames }: { customSkillNames: readon
 
   if (error) {
     return (
-      <Alert severity="warning" title="Skills directory could not be read">
+      <Alert severity="warning" title="Skills bundle could not be loaded">
         {error}
       </Alert>
     );
@@ -38,11 +38,11 @@ export function DirectorySkills({ customSkillNames }: { customSkillNames: readon
   return (
     <div className={s.container} data-testid={testIds.appConfig.directorySkills}>
       <div className={s.summary}>
-        {response.skills.length} {response.skills.length === 1 ? 'skill' : 'skills'} from the skills directory
+        {response.skills.length} {response.skills.length === 1 ? 'skill' : 'skills'} from the skills bundle
       </div>
       <div className={s.helpText}>
-        Set by the Grafana server (skills_path in grafana.ini) and read for every chat. They are sent to the configured
-        LLM like custom skills, and replace a custom skill of the same name below.
+        Loaded from <code>skillsBundleUrl</code> in plugin settings for every chat. They are sent to the configured LLM
+        like custom skills, and replace a custom skill of the same name below.
       </div>
       {response.skills.length > 0 && (
         <ul className={s.list}>
