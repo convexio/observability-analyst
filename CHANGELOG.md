@@ -1,3 +1,9 @@
+## [8.2.1](https://github.com/convexio/observability-analyst/compare/v8.2.0...v8.2.1) (2026-12-23)
+
+### Bug Fixes
+
+* **go:** target go 1.27.4 in go.mod for Grafana plugin-validator compatibility ([e4a4527](https://github.com/convexio/observability-analyst/commit/e4a45277912bb4e90d4581bdd7982fff2c89255a))
+
 ## [8.2.0](https://github.com/convexio/observability-analyst/compare/v8.1.1...v8.2.0) (2026-12-23)
 
 ### Features
