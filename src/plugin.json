@@ -1,7 +1,7 @@
 {
   "$schema": "https://raw.githubusercontent.com/grafana/grafana/main/docs/sources/developers/plugins/plugin.schema.json",
   "type": "app",
-  "name": "Assistant",
+  "name": "Observability Analyst",
   "id": "convexio-analyst-app",
   "backend": true,
   "executable": "gpx_convexio_analyst_app",
@@ -16,14 +16,41 @@
       "small": "img/logo.svg",
       "large": "img/logo.svg"
     },
-    "screenshots": [],
+    "links": [
+      {
+        "name": "GitHub",
+        "url": "https://github.com/convexio/observability-analyst"
+      },
+      {
+        "name": "Website",
+        "url": "https://convexio.de"
+      },
+      {
+        "name": "License",
+        "url": "https://github.com/convexio/observability-analyst/blob/main/LICENSE"
+      }
+    ],
+    "screenshots": [
+      {
+        "name": "Observability Analyst chat and investigation",
+        "path": "img/chat-investigation.png"
+      },
+      {
+        "name": "Reviewed dashboard change set",
+        "path": "img/dashboard-review.png"
+      },
+      {
+        "name": "Plugin configuration",
+        "path": "img/plugin-configuration.png"
+      }
+    ],
     "version": "%VERSION%",
     "updated": "%TODAY%"
   },
   "includes": [
     {
       "type": "page",
-      "name": "Assistant",
+      "name": "Observability Analyst",
       "path": "/a/%PLUGIN_ID%/chat",
       "addToNav": true,
       "defaultNav": true,

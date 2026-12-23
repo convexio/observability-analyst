@@ -1,27 +1,36 @@
 # Observability Analyst
 
-Observability Analyst adds an LLM analyst to Grafana for metric exploration, dashboard-derived metric discovery, PromQL validation, investigations, and dashboard authoring.
+Observability Analyst embeds an LLM observability analyst directly in Grafana for metric exploration, dashboard-derived metric discovery, PromQL validation, incident investigation, dashboard authoring, and Grafana-managed alert rule troubleshooting.
 
-The assistant uses the current Grafana user's datasource and dashboard permissions. LLM requests are proxied through the app plugin backend with an OpenAI-compatible API key stored in secure plugin settings.
-A single assistant works with one fixed toolset on every turn; there are no specialist subagents. Discovery and PromQL queries run through shell commands in its session filesystem, and dashboard writes still require your in-chat approval of the exact diff before anything is saved to Grafana.
+The analyst runs as the current Grafana user, respecting existing datasource, folder, and dashboard permissions. LLM requests are proxied through the plugin backend so OpenAI-compatible API keys stay server-side in Grafana's encrypted `secureJsonData`.
+
+## Capabilities
+
+- **Prometheus & PromQL (`grafana-prom`, `grafana-usage`):** Discover datasources, metrics, labels, and series; extract metric usage patterns from existing dashboards; validate PromQL and run bounded query summaries.
+- **Dashboard authoring & bulk edits (`grafana-dashboard`, `jsonnet`, `workspace apply`):** Inspect and edit existing dashboards as working copies, generate new dashboards from Jsonnet with vendored libraries, validate structure and panel data, and apply changes only after in-chat approval of the exact diff (with full revert support).
+- **Alert rule troubleshooting (`grafana-alert`):** Inspect Grafana-managed alert rules linked to dashboard panels and stage reviewed updates while keeping provisioned rules read-only.
+- **Policy-restricted logs & SQL (`grafana-logs`, `grafana-sql`):** Optional admin-configured access to Elasticsearch log counts/structure (without exposing free-text fields unless explicitly allow-listed) and Microsoft SQL Server tables (with admin-approved visible string columns only).
+- **Durable chat storage:** Per-user chats persist in embedded SQLite by default, or in PostgreSQL for HA Grafana deployments.
+- **Custom skills:** Admins can supply instance-specific guidance via plugin configuration or a server-side `skills_path` directory.
+
+## Security & architecture
+
+- **Client-side sandboxed execution:** The analyst uses a single toolset (`read`, `write`, `edit`, `bash`) over an in-memory per-chat virtual filesystem. Shell commands (`just-bash`), `jq` (WebAssembly), and CPython (WebAssembly) execute exclusively client-side in isolated browser Web Workers with no network or host OS access. The plugin backend does not execute user- or model-supplied shell or Python code.
+- **Stateless Jsonnet evaluation:** Backend Jsonnet rendering evaluates against vendored libraries only, with no host filesystem, network, or subprocess access.
+- **Reviewed writes as the current user:** Dashboard and alert-rule mutations execute in the browser using the signed-in user's Grafana permissions and revision preconditions only after the user explicitly approves the change set.
+- **Credentials & RBAC:** API keys and optional PostgreSQL session DSNs are stored only in `secureJsonData`. Access is controlled via the `convexio-analyst-app.app:access` RBAC action (the plugin's `iam` permission `users.permissions:read` is used solely to check this action).
 
 ## Requirements
 
 - Grafana 13.2 or newer.
-- At least one Prometheus datasource for metric exploration.
-- An OpenAI-compatible endpoint (Chat Completions or Responses) and API key.
-- Grafana image rendering if dashboard screenshot verification is required.
+- An OpenAI-compatible LLM endpoint (Chat Completions or Responses API) and API key.
+- At least one Prometheus datasource for metric exploration (Elasticsearch and Microsoft SQL Server datasources are optional).
+- Grafana Image Renderer (optional, for dashboard screenshot verification).
 
 ## Getting started
 
-1. Enable the app plugin.
-2. Open the plugin configuration page.
-3. Set the OpenAI-compatible base URL, the model list (with optional thinking mode, context window, and max output tokens per model), API key, optional system prompt addendum, optional Prometheus datasource allow-list, and optional custom skills.
-4. Open **Observability Analyst** from the app navigation.
-5. Ask the assistant to inspect metrics, validate PromQL, or create dashboards.
-
-Chat users can pick one of the configured models. The assistant page does not expose thinking, system prompt, datasource policy, or custom skill controls; all requests use the thinking mode, prompt addendum, datasource allow-list, and custom skill catalog configured in the plugin settings.
-
-During chat, the assistant works in a session filesystem with `read`, `write`, `edit`, and `bash` tools. It edits dashboard working copies or renders Jsonnet source into them, then `workspace apply` write the changes to Grafana only after you approve the exact diff. Writes run as your Grafana user.
-
-For existing dashboards, the assistant can use `grafana-usage dashboard|search|related` to extract Prometheus metric usage, labels, grouping labels, functions, and panel co-usage from dashboards before broader metric scans. It reads dashboard structure with `grafana-dashboard inspect` and checks what panels show with `grafana-dashboard data`.
+1. Enable **Observability Analyst** in Grafana (**Administration → Plugins and data → Plugins**).
+2. Open the plugin's **Configuration** tab.
+3. Configure the OpenAI-compatible **Base URL**, **API Key**, and at least one **Model** (optional: thinking mode, context window, max output tokens, system prompt addendum, datasource policies, and custom skills).
+4. Open **Observability Analyst** from the left navigation menu.
+5. Ask the analyst to explore metrics, investigate an incident, validate PromQL, or create/update dashboards.
