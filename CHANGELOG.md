@@ -1,3 +1,10 @@
+## [8.1.1](https://github.com/convexio/observability-analyst/compare/v8.1.0...v8.1.1) (2026-12-23)
+
+### Bug Fixes
+
+* **catalog:** remove unused CLAUDE.md and GEMINI.md ([fa8b20b](https://github.com/convexio/observability-analyst/commit/fa8b20bea41c2151ce9fa88201eefd8711a026f8))
+* **catalog:** replace CLAUDE.md and GEMINI.md symlinks with regular files ([d3bf471](https://github.com/convexio/observability-analyst/commit/d3bf471aae19bee730d08e00086a605b2deb7d1d))
+
 ## [8.1.0](https://github.com/convexio/observability-analyst/compare/v8.0.2...v8.1.0) (2026-12-23)
 
 ### Features
