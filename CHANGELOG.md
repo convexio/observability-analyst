@@ -1,3 +1,9 @@
+## [8.1.0](https://github.com/convexio/observability-analyst/compare/v8.0.2...v8.1.0) (2026-12-23)
+
+### Features
+
+* **catalog:** add plugin catalog screenshots, links, and security documentation ([665e3dc](https://github.com/convexio/observability-analyst/commit/665e3dc6f648a700f66a7a0ea8e58fe51b2e2e16))
+
 ## [8.0.2](https://github.com/convexio/observability-analyst/compare/v8.0.1...v8.0.2) (2026-12-22)
 
 ### Bug Fixes
