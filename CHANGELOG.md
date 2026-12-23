@@ -1,3 +1,9 @@
+## [8.2.0](https://github.com/convexio/observability-analyst/compare/v8.1.1...v8.2.0) (2026-12-23)
+
+### Features
+
+* **backend:** remove host filesystem and env access for Grafana catalog compliance ([62e5c76](https://github.com/convexio/observability-analyst/commit/62e5c763f591a15696c8f05fe754066e6a64f8bb))
+
 ## [8.1.1](https://github.com/convexio/observability-analyst/compare/v8.1.0...v8.1.1) (2026-12-23)
 
 ### Bug Fixes
